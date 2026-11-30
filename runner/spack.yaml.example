@@ -1,0 +1,55 @@
+# Example Spack environment for a version-bump campaign.
+# Copy to ~/bump-campaign/env/spack.yaml and populate `specs:` via `spack add` or `runner/integrate.sh`.
+spack:
+  view: false
+  specs:
+  # Examples:
+  # - py-mako@=1.4.3
+  # - py-alembic %py-mako@=1.4.3
+  # Pin heavy nodes to an installed hash to avoid duplicate builds under `unify: false`:
+  # - root %cfitsio@=4.7.0 ^llvm/<installed-hash>
+  repos:
+    'builtin:': /repo/repos/spack_repo/builtin
+  config:
+    installer: new
+    install_tree:
+      root: /store
+    build_stage: [/stage]
+    source_cache: /cache/source
+    misc_cache: /cache/misc
+    shared_linking:
+      missing_library_policy: warn
+    sandbox:
+      enable: true
+      allow_read: [/]
+      allow_network: false
+      # /tmp: JVMs write java.io.tmpdir=/tmp regardless of TMPDIR (container-local /tmp, not host tmpfs).
+      # /dev/shm: CPython's configure checks sem_open; without write access, _multiprocessing lacks SemLock.
+      allow_write: [/tmp, /dev/shm]
+  concretizer:
+    unify: false
+    # Matches CI; `reuse: true` can select installed deprecated specs that `spack install` then refuses.
+    reuse: false
+  mirrors: {}
+  packages:
+    # Enable +dev so packages requiring rustfmt (e.g. tonic-build) share a single Rust installation.
+    rust:
+      variants: +dev
+    gcc:
+      externals:
+      - spec: gcc@14.4.0 languages:='c,c++,fortran'
+        prefix: /opt/view/gcc
+        extra_attributes:
+          compilers:
+            c: /opt/view/gcc/bin/gcc
+            cxx: /opt/view/gcc/bin/g++
+            fortran: /opt/view/gcc/bin/gfortran
+    all:
+      require:
+      - target=x86_64_v3
+    c:
+      prefer: [gcc]
+    cxx:
+      prefer: [gcc]
+    fortran:
+      prefer: [gcc]
