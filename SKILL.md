@@ -44,6 +44,8 @@ cp -r <skill-dir>/{runner,scripts,briefs,examples,POLICY.md} ~/bump-campaign/
 2. **Bump recipes in ecosystem batches** (`POLICY.md` §3).
    Group related packages into small batches (roughly 10 packages per batch), with one fork PR branch per batch based on your campaign base branch. Write one commit per package. Parallel agents can work on separate batches in isolated git worktrees. Back every changed dependency or constraint with reference-style permalinks pinned to full commit SHAs, and verify that every `when=` range holds across all versions it covers.
 
+   Check Spack's existing URL resolution and the archive checksum before adding a version-specific `url=`. Use the source-selection rules in [`POLICY.md` §3](POLICY.md#3-rules-for-a-single-bump) when the archive or source location changes.
+
 3. **Build in the CI container** (`POLICY.md` §4).
    Maintain a single Spack environment with `concretizer: unify: false` containing one root per bumped package plus selected dependents (`dependent %pkg@=X`). Start `runner.sh` inside the container via `podman.sh` (it automatically launches under `governor.py`), point the user to `runner/dash.sh`, and wait for progress using `wait-event.sh` in the background rather than polling in a loop.
 
