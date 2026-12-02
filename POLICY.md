@@ -55,8 +55,12 @@ Skip maintainer-coordinated toolchains unless their maintainers explicitly reque
 1. **One commit per package.**
    Use the subject format `<pkg>: add vX.Y.Z` (or `<pkg>: add vX.Y.Z, deprecate ...` when deprecating). Add only the latest release, plus the latest patch release of any older release series (such as LTS branches) that the recipe already tracks. Do not add intermediate releases.
 
-2. **Compute checksums with Spack.**
-   Always obtain checksums via `spack checksum <pkg> X.Y.Z`, never by copying digests from a web page.
+2. **Check the recipe's existing source URLs before adding an override.**
+   Start with the unchanged recipe's URL resolution for the exact target version, including any mirror mixin or `url_for_version()` method. Obtain the checksum with `spack checksum <pkg> X.Y.Z`. Check that the final recipe fetches the intended archive through its configured source URLs with the recorded checksum. Checksum discovery and an HTTP success alone can point to a different archive.
+
+   - Add just the version and checksum when the existing resolution works. Compare archive checksums when considering a different mirror or a redirect. A release tarball and a Git tag archive can contain different files. If you switch archives, obtain the new checksum with Spack and verify the build.
+   - Use a per-version `url=` for a release that needs a different source. Record why the existing recipe cannot fetch the intended archive. Retry transient download failures before adding a URL override for them.
+   - For a permanent source move, consider a package-level `url` or `url_for_version()` change. Check each affected existing version against its recorded checksum and preserve version-specific exceptions for older archives as needed. Review a package-wide source migration as a recipe change, separately from version-only bumps.
 
 3. **Back every change with permalink evidence.**
    Every recipe modification must be justified in the commit body using Markdown reference-style links (`[claim][1]` with `[1]: <permalink>` at the bottom). Pin all repository links to full commit SHAs (resolve tags with `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`) and link to the exact line numbers.
